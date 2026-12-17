@@ -13,7 +13,9 @@ const security = require('../lib/insecurity')
 
 module.exports = function productReviews () {
   return (req: Request, res: Response, next: NextFunction) => {
-    const id = req.body.id
+    // Coerce to a string to prevent NoSQL injection via MongoDB query operators
+    // (e.g. passing an object like { "$ne": null } as req.body.id)
+    const id = typeof req.body.id === 'string' ? req.body.id : String(req.body.id)
     const user = security.authenticatedUsers.from(req)
     db.reviewsCollection.findOne({ _id: id }).then((review: Review) => {
       if (!review) {
